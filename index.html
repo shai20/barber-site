@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ברבר סטודיו — אתר דוגמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030200; --surface:#050504; --card:#212020; --hair:#5d564f;
+  --muted:#a39c95; --ink:#f4f3f1; --gold:#c8a84e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:hidden}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Heebo',sans-serif; font-size:15px; line-height:1.7;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+::selection{background:var(--gold); color:var(--bg)}
+.display{font-family:'Suez One',serif; font-weight:400; text-transform:uppercase; line-height:1.05; letter-spacing:.01em}
+.eyebrow{font-size:11px; font-weight:600; letter-spacing:.22em; text-transform:uppercase; color:var(--gold)}
+.wrap{max-width:1100px; margin:0 auto; padding:0 24px}
+a{color:inherit; text-decoration:none}
+button{font-family:inherit}
+
+/* ---------- preloader ---------- */
+#loader{position:fixed; inset:0; z-index:200; background:var(--bg); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:18px; transition:transform .8s cubic-bezier(.76,0,.24,1)}
+#loader.done{transform:translateY(-100%)}
+#loader .num{font-family:'Suez One',serif; font-size:64px; color:var(--gold)}
+#loader .bar{width:180px; height:2px; background:#1a1916; overflow:hidden}
+#loader .bar i{display:block; height:100%; width:0%; background:var(--gold)}
+#loader .lbl{font-size:10px; letter-spacing:.3em; color:var(--muted); text-transform:uppercase}
+
+/* ---------- cursor ---------- */
+.cursor-ring,.cursor-dot{position:fixed; top:0; left:0; pointer-events:none; z-index:150; border-radius:50%; transform:translate(-50%,-50%)}
+.cursor-ring{width:36px;height:36px;border:1px solid rgba(200,168,78,.6); transition:width .25s,height .25s,border-color .25s}
+.cursor-dot{width:5px;height:5px;background:var(--gold)}
+.cursor-ring.grow{width:64px;height:64px;border-color:var(--gold)}
+@media (pointer:coarse){.cursor-ring,.cursor-dot{display:none}}
+
+/* ---------- header ---------- */
+header{position:fixed; top:0; right:0; left:0; z-index:100; padding:20px 32px; display:flex; align-items:center; justify-content:space-between; transition:background .4s,padding .4s}
+header.solid{background:rgba(5,5,4,.92); padding:14px 32px; border-bottom:1px solid #171512}
+header .logo{font-family:'Suez One',serif; font-size:20px; letter-spacing:.04em}
+header .logo span{color:var(--gold)}
+header nav{display:flex; gap:28px}
+header nav a{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); transition:color .3s}
+header nav a:hover{color:var(--gold)}
+.btn{display:inline-block; padding:13px 30px; background:var(--gold); color:var(--bg); font-size:11px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; border:none; cursor:pointer; transition:opacity .3s, transform .3s}
+.btn:hover{opacity:.85; transform:translateY(-2px)}
+.btn.ghost{background:transparent; color:var(--ink); border:1px solid var(--ink)}
+.btn.ghost:hover{border-color:var(--gold); color:var(--gold)}
+
+/* ---------- hero ---------- */
+.hero{position:relative; min-height:100vh; display:flex; align-items:center; overflow:hidden}
+.hero .bgimg{position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat; filter:brightness(.55) saturate(.7)}
+.hero .veil{position:absolute; inset:0; background:var(--bg); mix-blend-mode:multiply; opacity:.55}
+.hero .grad{position:absolute; inset:0; background:linear-gradient(to top, var(--bg) 4%, transparent 40%)}
+#gl{position:absolute; inset:0; opacity:.5; pointer-events:none}
+.hero .inner{position:relative; z-index:5; text-align:center; width:100%; padding:120px 24px 80px}
+.hero h1{font-size:clamp(42px,7vw,96px); color:var(--ink); margin:18px auto 22px; max-width:14ch}
+.hero h1 .w{display:inline-block; overflow:hidden; vertical-align:bottom}
+.hero h1 .w i{display:inline-block; font-style:normal; transform:translateY(110%)}
+.hero h1 em{font-style:normal; color:var(--gold)}
+.hero p{max-width:420px; margin:0 auto 34px; color:rgba(244,243,241,.85); font-size:14px}
+.hero .cta{display:flex; gap:14px; justify-content:center; flex-wrap:wrap}
+.scroll-hint{position:absolute; bottom:26px; left:50%; transform:translateX(-50%); z-index:5; font-size:10px; letter-spacing:.3em; color:var(--muted); text-transform:uppercase}
+.scroll-hint::after{content:''; display:block; width:1px; height:34px; background:var(--gold); margin:10px auto 0; animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0); transform-origin:top}55%{transform:scaleY(1); transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0); transform-origin:bottom}}
+
+/* ---------- marquee ---------- */
+.marquee{border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); padding:16px 0; overflow:hidden; white-space:nowrap; background:var(--surface)}
+.marquee .track{display:inline-block; animation:mq 26s linear infinite}
+.marquee span{font-family:'Suez One',serif; font-size:22px; margin:0 26px; color:var(--ink)}
+.marquee span:nth-child(even){color:transparent; -webkit-text-stroke:1px var(--muted)}
+@keyframes mq{to{transform:translateX(50%)}}
+
+/* ---------- stats ---------- */
+.stats{padding:90px 0}
+.stats .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--hair)}
+.stats .cell{background:var(--surface); padding:36px 22px; text-align:center}
+.stats .n{font-family:'Suez One',serif; font-size:clamp(30px,4vw,46px); color:var(--gold)}
+.stats .t{margin-top:8px; font-size:11px; letter-spacing:.18em; color:var(--muted); text-transform:uppercase}
+
+/* ---------- bento services ---------- */
+.section{padding:110px 0}
+.sec-head{margin-bottom:52px}
+.sec-head h2{font-size:clamp(30px,4.2vw,52px); margin-top:12px}
+.bento{display:grid; grid-template-columns:repeat(6,1fr); gap:14px}
+.bento .tile{background:var(--card); border:1px solid #2b2824; padding:30px 26px; position:relative; overflow:hidden; transition:border-color .3s}
+.bento .tile:hover{border-color:var(--gold)}
+.bento .tile .ic{font-size:26px; color:var(--gold); margin-bottom:16px}
+.bento .tile h3{font-size:19px; font-weight:700; margin-bottom:8px}
+.bento .tile p{color:var(--muted); font-size:13.5px}
+.bento .tile .price{position:absolute; bottom:22px; left:26px; font-family:'Suez One',serif; font-size:20px; color:var(--gold)}
+.bento .big{grid-column:span 3; min-height:230px}
+.bento .mid{grid-column:span 2}
+.bento .wide{grid-column:span 6; min-height:150px}
+.bento .wide .inner{display:flex; align-items:center; justify-content:space-between; gap:20px; height:100%}
+@media(max-width:860px){.bento .big,.bento .mid{grid-column:span 6}}
+
+/* ---------- horizontal works ---------- */
+.hwrap{background:var(--surface); border-top:1px solid var(--hair); border-bottom:1px solid var(--hair)}
+.hscroll{overflow:hidden}
+.htrack{display:flex; padding:90px 0 70px; gap:24px; will-change:transform}
+.panel{flex:0 0 min(72vw,560px); background:var(--card); border:1px solid #2b2824; padding:34px; display:flex; flex-direction:column; justify-content:space-between; min-height:420px}
+.panel .idx{font-family:'Suez One',serif; font-size:14px; color:var(--gold); letter-spacing:.2em}
+.panel h3{font-family:'Suez One',serif; font-size:clamp(24px,3vw,36px); margin:26px 0 12px}
+.panel p{color:var(--muted); font-size:13.5px; max-width:40ch}
+.panel .tags{display:flex; gap:10px; flex-wrap:wrap}
+.panel .tags b{font-weight:400; font-size:10px; letter-spacing:.14em; color:var(--muted); border:1px solid var(--hair); padding:5px 12px; text-transform:uppercase}
+
+/* ---------- sticky split ---------- */
+.split{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start}
+.split .stick{position:sticky; top:90px; height:70vh; border:1px solid var(--hair); overflow:hidden}
+.split .stick .img{position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?q=80&w=1400&auto=format&fit=crop') center/cover; filter:brightness(.6) saturate(.75)}
+.split .stick .cap{position:absolute; bottom:20px; right:20px; font-size:10px; letter-spacing:.2em; color:rgba(244,243,241,.75); text-transform:uppercase}
+.step{padding:56px 0; border-bottom:1px solid #171512}
+.step .k{font-family:'Suez One',serif; font-size:52px; color:transparent; -webkit-text-stroke:1px var(--gold)}
+.step h3{font-size:22px; font-weight:700; margin:12px 0 8px}
+.step p{color:var(--muted); font-size:14px; max-width:44ch}
+@media(max-width:860px){.split{grid-template-columns:1fr}.split .stick{display:none}}
+
+/* ---------- big CTA ---------- */
+.cta-sec{padding:130px 0; text-align:center; background:var(--surface); border-top:1px solid var(--hair)}
+.cta-sec h2{font-size:clamp(34px,5.4vw,64px); margin-bottom:16px}
+.cta-sec p{color:var(--muted); max-width:46ch; margin:0 auto 34px}
+
+/* ---------- footer ---------- */
+footer{padding:70px 0 30px; overflow:hidden}
+.foot-grid{display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; border-top:1px solid var(--hair); padding-top:36px}
+.foot-grid .col{min-width:150px}
+.foot-grid .col b{display:block; font-size:11px; letter-spacing:.18em; color:var(--gold); text-transform:uppercase; margin-bottom:12px; font-weight:600}
+.foot-grid .col a,.foot-grid .col span{display:block; font-size:13px; color:var(--muted); margin-bottom:8px}
+.giant{font-family:'Suez One',serif; font-size:clamp(60px,13vw,190px); line-height:1; text-align:center; color:transparent; -webkit-text-stroke:1px #2e2b26; user-select:none; margin-top:60px; white-space:nowrap}
+.credit{margin-top:20px; text-align:center; font-size:10px; color:#4a453f; letter-spacing:.1em}
+
+/* ---------- reveals ---------- */
+.rv{opacity:0; transform:translateY(34px)}
+.reduced .rv{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){
+  html.lenis,html.lenis body{height:auto}
+  .marquee .track{animation:none}
+  .rv{opacity:1 !important; transform:none !important}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="num" id="ldNum">0</div>
+  <div class="bar"><i id="ldBar"></i></div>
+  <div class="lbl">טוען חוויה</div>
+</div>
+
+<div class="cursor-ring" id="cRing"></div>
+<div class="cursor-dot" id="cDot"></div>
+
+<header id="hdr">
+  <div class="logo">ברבר<span>·</span>סטודיו</div>
+  <nav>
+    <a href="#services">שירותים</a>
+    <a href="#works">עבודות</a>
+    <a href="#process">התהליך</a>
+  </nav>
+  <a class="btn" href="#book">קביעת תור</a>
+</header>
+
+<section class="hero">
+  <div class="bgimg"></div>
+  <div class="veil"></div>
+  <canvas id="gl"></canvas>
+  <div class="grad"></div>
+  <div class="inner">
+    <div class="eyebrow">מספרה לגברים · אשדוד</div>
+    <h1 class="display" id="heroH">סגנון שנשאר <em>איתך</em> אחרי התספורת</h1>
+    <p>חיתוך מדויק, פייד נקי ויחס אישי. המקום שבו גברים מטופחים מגיעים לתספורת שהם באמת רוצים.</p>
+    <div class="cta">
+      <a class="btn" href="#book">לקביעת תור</a>
+      <a class="btn ghost" href="#works">לראות עבודות</a>
+    </div>
+  </div>
+  <div class="scroll-hint">גלול</div>
+</section>
+
+<div class="marquee"><div class="track" id="mq"></div></div>
+
+<section class="stats">
+  <div class="wrap">
+    <div class="grid">
+      <div class="cell"><div class="n" data-count="12">0</div><div class="t">שנות ניסיון</div></div>
+      <div class="cell"><div class="n" data-count="4800">0</div><div class="t">תספורות</div></div>
+      <div class="cell"><div class="n" data-count="490" data-dec="1">0</div><div class="t">דירוג 4.9</div></div>
+      <div class="cell"><div class="n" data-count="3">0</div><div class="t">זרועות מקצועיות</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">השירותים</div><h2 class="display">מה יש אצלנו</h2></div>
+    <div class="bento">
+      <div class="tile big rv"><div class="ic">✦</div><h3>תספורת קלאסית</h3><p>חיתוך מדויק לפי צורת הפנים, סיום עם סטיילינג והתאמה אישית.</p><div class="price">₪80</div></div>
+      <div class="tile mid rv"><div class="ic">✦</div><h3>פייד</h3><p>פייד חלק מראש הראש ועד הצוואר.</p><div class="price">₪70</div></div>
+      <div class="tile mid rv"><div class="ic">✦</div><h3>סידור זקן</h3><p>עיצוב וגילוח יסודי עם סכין חמה.</p><div class="price">₪60</div></div>
+      <div class="tile mid rv"><div class="ic">✦</div><h3>צבע וקמופלאז</h3><p>צבע שיער וקמופלאז טבעי לכיסוי שיבה.</p><div class="price">₪120</div></div>
+      <div class="tile mid rv"><div class="ic">✦</div><h3>ילדים</h3><p>תספורת בסבלנות ובאווירה טובה.</p><div class="price">₪55</div></div>
+      <div class="tile wide rv"><div class="inner"><div><h3>חבילת ג'נטלמן</h3><p>תספורת + זקן + טיפוח גבות, בתור אחד.</p></div><div class="price">₪180</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="hwrap" id="works">
+  <div class="hscroll"><div class="htrack" id="htrack">
+    <div class="panel"><div><div class="idx">01</div><h3>פייד נמוך</h3><p>מעבר נקי מטושטש, קו מסודר וסיום מבריק.</p></div><div class="tags"><b>low fade</b><b>lineup</b></div></div>
+    <div class="panel"><div><div class="idx">02</div><h3>קלאסי עם חלק</h3><p>תספורת עם חלוקה מדויקת וסיום עם פומדה.</p></div><div class="tags"><b>classic</b><b>pomade</b></div></div>
+    <div class="panel"><div><div class="idx">03</div><h3>זקן מעוצב</h3><p>קווי מתאר חדים וגילוח יסודי בסכין חמה.</p></div><div class="tags"><b>beard</b><b>hot towel</b></div></div>
+    <div class="panel"><div><div class="idx">04</div><h3>טרנדי ארוך</h3><p>טקסטורה בחלק העליון עם צדדים מנוקים.</p></div><div class="tags"><b>textured</b><b>taper</b></div></div>
+  </div></div>
+</section>
+
+<section class="section" id="process">
+  <div class="wrap">
+    <div class="sec-head rv"><div class="eyebrow">התהליך</div><h2 class="display">איך זה עובד</h2></div>
+    <div class="split">
+      <div class="steps">
+        <div class="step rv"><div class="k">01</div><h3>בוחרים תור אונליין</h3><p>לוח זמנים חי, בוחרים זרוע ושעה בשני קליקים.</p></div>
+        <div class="step rv"><div class="k">02</div><h3>מתייעצים לפני</h3><p>מסתכלים יחד על תמונות השראה ומחליטים על הכיוון.</p></div>
+        <div class="step rv"><div class="k">03</div><h3>תספורת מדויקת</h3><p>עבודה איטית ומדויקת, בלי לחץ ובלי קיצורי דרך.</p></div>
+        <div class="step rv" style="border-bottom:none"><div class="k">04</div><h3>יציאה מוכן</h3><p>סטיילינג סופי, המלצה על מוצרים, ותור הבא בהזמנה.</p></div>
+      </div>
+      <div class="stick"><div class="img"></div><div class="cap">Barber Studio · Since 2014</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-sec" id="book">
+  <div class="wrap">
+    <div class="eyebrow rv">רוצים לנסות?</div>
+    <h2 class="display rv">הכיסא הבא פנוי בשבילך</h2>
+    <p class="rv">קביעת תור אונליין תוך דקה. אפשר לבוא בלי תור, אבל אז תמתין בקפה שלנו.</p>
+    <a class="btn rv" href="#book">לקביעת תור עכשיו</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="col"><b>כתובת</b><span>הרצל 30, אשדוד</span><span>א'-ה' 9:00–21:00 · ש' 8:00–16:00</span></div>
+      <div class="col"><b>יצירת קשר</b><span>050-000-0000</span><span>hello@barber-studio.co</span></div>
+      <div class="col"><b>עקבו</b><a href="#">אינסטגרם</a><a href="#">טיקטוק</a><a href="#">וואטסאפ</a></div>
+    </div>
+    <div class="giant">ברבר סטודיו</div>
+    <div class="credit">אתר דוגמה לתיק עבודות · תמונות: Unsplash</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reduced) document.documentElement.classList.add('reduced');
+
+/* ---------- marquee content ---------- */
+var mqItems = ['תספורת קלאסית','פייד','סידור זקן','סכין חמה','קמופלאז','סטיילינג'];
+var mq = document.getElementById('mq');
+if (mq){
+  var half = '';
+  for (var i=0;i<6;i++){ half += '<span>'+mqItems[i%mqItems.length]+' ✦</span>'; }
+  mq.innerHTML = half + half;
+}
+
+/* ---------- preloader ---------- */
+var loader = document.getElementById('loader');
+var ldNum = document.getElementById('ldNum');
+var ldBar = document.getElementById('ldBar');
+var pct = 0;
+var ldTimer = setInterval(function(){
+  pct = Math.min(100, pct + Math.ceil(Math.random()*9));
+  if (ldNum) ldNum.textContent = pct;
+  if (ldBar) ldBar.style.width = pct + '%';
+  if (pct >= 100){
+    clearInterval(ldTimer);
+    setTimeout(function(){
+      if (loader){ loader.classList.add('done'); }
+      heroIn();
+    }, 350);
+  }
+}, 60);
+
+/* ---------- hero word reveal ---------- */
+var heroH = document.getElementById('heroH');
+function splitWords(el){
+  if (!el) return;
+  var walk = function(node){
+    var out = [];
+    node.childNodes.forEach(function(ch){
+      if (ch.nodeType === 3){
+        ch.textContent.split(/(\s+)/).forEach(function(word){
+          if (word.trim() === ''){ out.push(document.createTextNode(' ')); }
+          else { var w = document.createElement('span'); w.className='w'; var ii = document.createElement('i'); ii.textContent = word; w.appendChild(ii); out.push(w); }
+        });
+      } else if (ch.nodeType === 1){
+        var w2 = document.createElement('span'); w2.className='w'; var i2 = document.createElement('i');
+        i2.innerHTML = ch.innerHTML; w2.appendChild(i2); out.push(w2);
+      }
+    });
+    node.innerHTML = '';
+    out.forEach(function(n){ node.appendChild(n); });
+  };
+  walk(el);
+}
+splitWords(heroH);
+function heroIn(){
+  if (reduced || typeof gsap === 'undefined') return;
+  var words = heroH ? heroH.querySelectorAll('.w i') : [];
+  gsap.fromTo(words, {yPercent:110}, {yPercent:0, duration:.9, ease:'power3.out', stagger:.07, delay:.1});
+  gsap.fromTo('.hero .eyebrow, .hero p, .hero .cta', {opacity:0, y:22}, {opacity:1, y:0, duration:.8, ease:'power2.out', stagger:.12, delay:.5});
+}
+
+/* ---------- custom cursor ---------- */
+if (window.matchMedia('(pointer:fine)').matches){
+  var ring = document.getElementById('cRing');
+  var dot = document.getElementById('cDot');
+  var rx=innerWidth/2, ry=innerHeight/2, mx=rx, my=ry;
+  addEventListener('mousemove', function(e){
+    mx = e.clientX; my = e.clientY;
+    if (dot){ dot.style.transform = 'translate('+(mx-2.5)+'px,'+(my-2.5)+'px)'; }
+  });
+  (function loop(){ rx += (mx-rx)*.16; ry += (my-ry)*.16;
+    if (ring){ ring.style.transform = 'translate('+(rx-18)+'px,'+(ry-18)+'px)'; }
+    requestAnimationFrame(loop); })();
+  document.querySelectorAll('a,button,.tile,.panel').forEach(function(el){
+    el.addEventListener('mouseenter', function(){ ring && ring.classList.add('grow'); });
+    el.addEventListener('mouseleave', function(){ ring && ring.classList.remove('grow'); });
+  });
+}
+
+/* ---------- header solid on scroll ---------- */
+var hdr = document.getElementById('hdr');
+function onScrollHdr(){ if (hdr){ hdr.classList.toggle('solid', (window.scrollY||0) > 40); } }
+addEventListener('scroll', onScrollHdr, {passive:true}); onScrollHdr();
+
+/* ---------- three.js gold particles ---------- */
+(function(){
+  var cv = document.getElementById('gl');
+  if (!cv || reduced) return;
+  try{
+    var T = window.THREE; if (!T) return;
+    var scene = new T.Scene();
+    var cam = new T.PerspectiveCamera(60, innerWidth/innerHeight, .1, 100);
+    cam.position.z = 8;
+    var ren = new T.WebGLRenderer({canvas:cv, alpha:true, antialias:true});
+    ren.setSize(innerWidth, innerHeight);
+    ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+    var geo = new T.BufferGeometry();
+    var N = 700, pos = new Float32Array(N*3);
+    for (var i=0;i<N*3;i++){ pos[i] = (Math.random()-0.5)*24; }
+    geo.setAttribute('position', new T.BufferAttribute(pos,3));
+    var mat = new T.PointsMaterial({color:0xc8a84e, size:.035, transparent:true, opacity:.8});
+    scene.add(new T.Points(geo, mat));
+    var knot = new T.Mesh(new T.TorusKnotGeometry(1.6,.42,140,18), new T.MeshBasicMaterial({color:0xc8a84e, wireframe:true, transparent:true, opacity:.14}));
+    scene.add(knot);
+    var tx=0, ty=0;
+    addEventListener('mousemove', function(e){ tx=(e.clientX/innerWidth-.5); ty=(e.clientY/innerHeight-.5); });
+    addEventListener('resize', function(){ cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); ren.setSize(innerWidth, innerHeight); });
+    var t0 = 0;
+    (function anim(){
+      t0 += .0035;
+      knot.rotation.x = t0 + ty*.6;
+      knot.rotation.y = t0*.8 + tx*.9;
+      scene.rotation.y = tx*.15;
+      ren.render(scene, cam);
+      requestAnimationFrame(anim);
+    })();
+  }catch(err){ /* silent fallback */ }
+})();
+
+/* ---------- GSAP + Lenis ---------- */
+if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !reduced){
+  gsap.registerPlugin(ScrollTrigger);
+  var lenis = null;
+  if (typeof Lenis !== 'undefined'){
+    lenis = new Lenis({ lerp: .09 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(function(time){ lenis.raf(time*1000); });
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  /* generic reveals */
+  document.querySelectorAll('.rv').forEach(function(el){
+    gsap.to(el, {opacity:1, y:0, duration:.9, ease:'power3.out',
+      scrollTrigger:{trigger:el, start:'top 86%'}});
+  });
+
+  /* stats count-up */
+  document.querySelectorAll('.stats .n').forEach(function(el){
+    var target = parseFloat(el.getAttribute('data-count'));
+    var dec = parseInt(el.getAttribute('data-dec')||'0',10);
+    var obj = {v:0};
+    gsap.to(obj, {v:target, duration:2, ease:'power2.out',
+      onUpdate:function(){ el.textContent = dec ? (obj.v/10).toFixed(1) : Math.round(obj.v).toLocaleString('en-US'); },
+      scrollTrigger:{trigger:el, start:'top 90%'}});
+  });
+
+  /* horizontal works */
+  var track = document.getElementById('htrack');
+  if (track){
+    var dist = function(){ return Math.max(0, track.scrollWidth - innerWidth); };
+    gsap.to(track, {x: function(){ return dist(); }, ease:'none',
+      scrollTrigger:{trigger:'.hscroll', start:'top top', end:function(){ return '+=' + dist(); }, pin:true, scrub:1, invalidateOnRefresh:true}});
+  }
+
+  /* hero image parallax */
+  gsap.to('.hero .bgimg', {yPercent:14, ease:'none',
+    scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
+
+  /* footer giant drift */
+  gsap.fromTo('.giant', {xPercent:-4}, {xPercent:4, ease:'none',
+    scrollTrigger:{trigger:'.giant', start:'top bottom', end:'bottom top', scrub:true}});
+
+  if (lenis){ lenis.on('scroll', onScrollHdr); }
+}
+})();
+</script>
+</body>
+</html>
